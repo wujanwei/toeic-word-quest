@@ -93,6 +93,35 @@ main{padding:30px 0 38px;min-height:70vh}.hero{display:grid;grid-template-column
 .confirm-dialog h2{font-size:1.35rem;margin-bottom:12px}.confirm-dialog p{color:var(--muted);margin-bottom:19px}
 .confirm-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
 .game-header-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.btn-end-game{border:1px solid #d4a5a0;background:#fff;color:#a4443f}.btn-end-game:hover{background:#f9e7e4;border-color:#b8524b;color:#883831}
+
+/* Member and cloud sync */
+.header-account{display:flex;gap:9px;align-items:center;flex-shrink:0}
+#cloud-open{white-space:nowrap;font-weight:700;border-color:#b7c9c5;color:var(--ink)}
+#cloud-open.cloud-alert{border-color:#c28f41;background:#fffae9;color:#855518}
+.account-layer[hidden],.account-layer [hidden]{display:none!important}
+.account-layer{position:fixed;inset:0;background:#122d32a0;display:grid;place-items:center;padding:18px;z-index:90;overflow:auto}
+.account-dialog{width:min(100%,470px);max-height:calc(100dvh - 36px);overflow:auto;background:#fff;color:var(--ink);padding:25px;border-radius:22px;box-shadow:0 20px 70px #081a2444}
+.account-head{display:flex;align-items:flex-start;gap:12px;justify-content:space-between;margin-bottom:8px}
+.account-head h2{font-size:1.5rem;margin:0 0 5px}
+.account-head .btn{padding:5px 12px}
+.account-status{font-size:.84rem;font-weight:700}
+.account-message{background:#edf5f2;padding:12px 13px;border-radius:12px;font-size:.88rem;line-height:1.55;margin:14px 0;overflow-wrap:anywhere}
+.account-message:empty{display:none}
+.account-field{margin:12px 0}.account-field label{display:block;font-size:.88rem;font-weight:700;margin-bottom:6px}
+.account-dialog .form-control{width:100%;min-height:43px;font-size:1rem}
+.account-actions{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
+.account-actions .btn{flex:1;min-width:max-content}
+.account-links{display:flex;flex-wrap:wrap;gap:9px;margin:10px 0}
+ .google-signin{min-height:48px;font-size:1rem;font-weight:700;width:100%;background:#fff;border-color:#a6b9b0;color:#263e34}.google-signin:focus-visible{outline:3px solid #7ac9a6;outline-offset:3px}
+.account-privacy{font-size:.78rem;line-height:1.65;color:var(--muted);margin:16px 0 0;padding-top:13px;border-top:1px solid #e3e9e7}
+.account-summary{background:#f7f9f8;border:1px solid #e0e8e3;padding:14px;border-radius:12px;margin:12px 0;overflow-wrap:anywhere}
+#account-email-display{font-weight:700}
+#account-last-sync{font-size:.8rem;margin-top:6px}
+.account-conflict{background:#fff8e5;border:1px solid #f0d58a;padding:14px;border-radius:12px;margin:16px 0}
+.account-conflict h3{font-size:1rem}
+@media(max-width:991px){.header-inner{gap:10px}.header-account{gap:6px}}
+@media(max-width:767px){.header-account{margin-left:auto}.header-account .btn{padding:6px 10px;font-size:.78rem}}
+@media(max-width:370px){.brand-text{font-size:.94rem}.header-account{gap:4px}.header-account .levelpill{font-size:.68rem;padding:5px 6px}.header-account .btn{padding:5px 7px;font-size:.72rem}.account-dialog{padding:18px}}
 </style>
 </head>
 <body>
@@ -106,12 +135,37 @@ main{padding:30px 0 38px;min-height:70vh}.hero{display:grid;grid-template-column
       <button class="navbtn" data-nav="review">錯題複習 <span id="nav-review"></span></button>
       <button class="navbtn" data-nav="stats">學習紀錄</button>
     </nav>
-    <div class="levelpill" id="header-level">Lv. 1 · 0 XP</div>
+    <div class="header-account"><div class="levelpill" id="header-level">Lv. 1 · 0 XP</div><button type="button" id="cloud-open" class="btn btn-outline-secondary btn-sm" data-cloud-action="open">會員登入</button></div>
   </div>
 </header>
 <main><div class="container" id="app" aria-live="off"></div></main>
-<footer class="footer"><div class="container footer-inner"><span>Word Quest · 1,000 個多益常見字詞（非 ETS 官方詞頻榜）</span><span>學習資料保存在此瀏覽器 · 無須登入</span></div></footer>
+<footer class="footer"><div class="container footer-inner"><span>Word Quest · 1,000 個多益常見字詞（非 ETS 官方詞頻榜）</span><span>訪客：本機儲存 · 會員：雲端同步 · <a href="privacy.html" target="_blank" rel="noopener">隱私權說明</a></span></div></footer>
 <div class="toastbox" id="toast" role="status" aria-live="polite"></div>
+
+<div id="account-layer" class="account-layer" hidden>
+  <section class="account-dialog" role="dialog" aria-modal="true" aria-labelledby="account-title" aria-describedby="account-message">
+    <div class="account-head"><div><h2 id="account-title">我的帳號</h2><div class="account-status muted" id="account-status">訪客模式</div></div><button type="button" id="account-close" class="btn btn-outline-secondary btn-sm" data-cloud-action="close">關閉</button></div>
+    <div class="account-message" id="account-message" role="status" aria-live="polite"></div>
+    <div id="guest-account-panel">
+      <div class="account-actions">
+        <button type="button" class="btn btn-outline-secondary google-signin" id="account-google" data-cloud-action="google" disabled>使用 Google 帳號登入</button>
+      </div>
+      <p class="account-privacy">第一次使用 Google 登入時會自動建立會員。訪客仍可完整使用所有遊戲；會員可跨裝置同步學習紀錄。平台不會要求 Google 密碼，也不會存取 Gmail 或 Google Drive。訪客紀錄不會自動匯入會員帳號。</p>
+      <div class="account-links"><a href="privacy.html" target="_blank" rel="noopener">隱私權說明</a></div>
+    </div>
+    <div id="member-account-panel" hidden>
+      <div class="account-summary"><div id="account-email-display"></div><div class="muted" id="account-last-sync"></div></div>
+      <div id="account-conflict" class="account-conflict" hidden>
+        <h3>需要確認同步版本</h3><p class="small" id="account-conflict-detail"></p>
+        <div class="account-actions"><button type="button" class="btn btn-outline-secondary" data-cloud-action="use-local">保留本機</button><button type="button" class="btn btn-primary" data-cloud-action="use-cloud">使用雲端</button></div>
+      </div>
+      <div class="account-actions"><button type="button" class="btn btn-primary" id="account-sync-now" data-cloud-action="sync">立即同步</button><button type="button" class="btn btn-outline-secondary" id="account-signout" data-cloud-action="signout">登出</button></div>
+      <button id="account-import-guest" type="button" class="btn btn-outline-secondary" data-cloud-action="import" hidden>匯入此瀏覽器的訪客紀錄</button>
+      <p class="account-privacy">同步範圍：XP、單字熟悉度、錯題、每日任務與成績；進行中的遊戲和抽取組合只保存在本機。共用裝置請在使用後登出。未同步的資料可能暫存在裝置，請避免在不可信任的電腦登入。</p>
+    </div>
+  </section>
+</div>
+
 <div id="confirm-layer" class="confirm-layer" hidden>
   <section class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-message">
     <h2 id="confirm-title">確認操作</h2>
@@ -1229,15 +1283,385 @@ const label=w=>primary(w).zhTW;
 const emptyStats=()=>({plays:0,best:0,bestAccuracy:0,answers:0,correct:0});
 function initial(){return {version:1,xp:0,words:{},daily:{},session:null,game:null,stats:Object.fromEntries(Object.keys(MODES).map(k=>[k,emptyStats()])),history:[],route:"home",flash:{ids:[],index:0,revealed:false}}}
 let storageOK=true;
-function load(){
- try{let s=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");if(s&&s.version===1&&s.words&&s.daily&&s.stats&&s.history){let base=initial();return {...base,...s,stats:{...base.stats,...s.stats}}}}catch(e){storageOK=false}
+/* ---------- Word Quest V2.1: Google OAuth account-based cloud progress ---------- */
+/* Only public credentials belong here. Never use a database password,
+   service_role key, secret key, or personal access token in this file. */
+const CLOUD_CONFIG={
+ url:"https://osixehwpzyyoguhsxipd.supabase.co",
+ publishableKey:"sb_publishable_uUId-TSV859PJt4J2s9AYw_RN37-Kl0",
+ redirectUrl:"https://wujanwei.github.io/toeic-word-quest/",
+ sdk:"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"
+};
+const CLOUD={client:null,user:null,ready:false,busy:false,revision:null,updatedAt:null,dirty:false,baseline:null,localSignature:null,epoch:0,inFlight:null,timer:null,conflict:null,status:"guest",message:""};
+const accountStorageKey=id=>STORAGE_KEY+".account."+id;
+const accountMetaKey=id=>accountStorageKey(id)+".sync";
+const activeStorageKey=()=>CLOUD.user?accountStorageKey(CLOUD.user.id):STORAGE_KEY;
+function readJson(key){try{return JSON.parse(localStorage.getItem(key)||"null")}catch(e){return null}}
+function writeJson(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch(e){storageOK=false;return false}}
+function eraseLocal(key){try{localStorage.removeItem(key)}catch(e){}}
+function saveCloudMeta(){
+ if(CLOUD.user)writeJson(accountMetaKey(CLOUD.user.id),{revision:CLOUD.revision,dirty:CLOUD.dirty,updatedAt:CLOUD.updatedAt});
+}
+const cloudInt=(n,max=1000000000)=>Number.isFinite(Number(n))?Math.min(max,Math.max(0,Math.trunc(Number(n)))):0;
+const cloudText=(s,max=300)=>typeof s==="string"?s.slice(0,max):"";
+const cloudDate=s=>typeof s==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s)?s:"";
+const cloudObject=s=>s&&typeof s==="object"&&!Array.isArray(s)?s:{};
+function normalizeProgress(input){
+ const p=cloudObject(input);
+ let out={version:1,xp:cloudInt(p.xp),words:{},daily:{},stats:{},history:[]};
+ for(const id of [...Object.keys(cloudObject(p.words))].sort()){
+   if(!BY_ID.has(id))continue;
+   const r=cloudObject(p.words[id]);
+   out.words[id]={seen:!!r.seen,familiar:!!r.familiar,review:!!r.review,attempts:cloudInt(r.attempts),correct:cloudInt(r.correct),wrong:cloudInt(r.wrong),last:cloudDate(r.last)};
+ }
+ for(const d of Object.keys(cloudObject(p.daily)).sort()){
+   if(!cloudDate(d))continue;
+   const r=cloudObject(p.daily[d]), ids=Array.isArray(r.ids)?[...new Set(r.ids.filter(id=>BY_ID.has(id)))].sort():[];
+   out.daily[d]={ids,xp:cloudInt(r.xp),games:cloudInt(r.games)};
+ }
+ for(const mode of Object.keys(MODES)){
+   const r=cloudObject(p.stats?.[mode]);
+   out.stats[mode]={plays:cloudInt(r.plays),best:cloudInt(r.best),bestAccuracy:cloudInt(r.bestAccuracy,100),answers:cloudInt(r.answers),correct:cloudInt(r.correct)};
+ }
+ for(const h of (Array.isArray(p.history)?p.history:[]).slice(0,200)){
+   if(!h||!Object.hasOwn(MODES,h.mode)||!cloudDate(h.day))continue;
+   const row={id:cloudText(h.id,100),mode:h.mode,day:h.day,score:cloudInt(h.score),correct:cloudInt(h.correct),attempts:cloudInt(h.attempts),xp:cloudInt(h.xp),elapsed:cloudInt(h.elapsed),answerLog:[]};
+   for(const a of (Array.isArray(h.answerLog)?h.answerLog:[]).slice(0,1000)){
+     if(!a||!BY_ID.has(a.id))continue;
+     row.answerLog.push({id:a.id,selected:cloudText(a.selected),expected:cloudText(a.expected),correct:!!a.correct});
+   }
+   if(h.status==="abandoned")row.status="abandoned";
+   out.history.push(row);
+ }
+ return out;
+}
+const progressSignature=p=>JSON.stringify(normalizeProgress(p));
+const currentProgress=()=>normalizeProgress(state);
+function replaceProgress(p,discardGame=false){
+ const clean=normalizeProgress(p);
+ Object.assign(state,clean);
+ if(discardGame){state.game=null;if(state.route==="game")state.route="home";}
+ ensureSession();dayRec();
+}
+function meaningfulProgress(p){
+ const n=normalizeProgress(p);return n.xp>0||Object.keys(n.words).length>0||n.history.length>0||Object.values(n.stats).some(r=>r.plays||r.answers);
+}
+function keepLocal(){
+ const ok=writeJson(activeStorageKey(),state);
+ const warning=$("storage-warning");if(warning)warning.style.display=storageOK?"none":"block";
+ return ok;
+}
+function cloudConfigured(){
+ return /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(CLOUD_CONFIG.url)&&(/^sb_publishable_[A-Za-z0-9_-]+$/.test(CLOUD_CONFIG.publishableKey));
+}
+function setCloudStatus(status,message=""){
+ CLOUD.status=status;CLOUD.message=message;renderCloudUI();
+}
+function renderCloudUI(){
+ const b=$("cloud-open");if(!b)return;
+ const statuses={guest:"訪客模式",loading:"連線中",ready:"已同步",pending:"待同步",syncing:"同步中",conflict:"同步衝突",error:"同步失敗",unconfigured:"尚未連接",offline:"離線"};
+ b.textContent=CLOUD.user?(statuses[CLOUD.status]||"會員"):"會員登入";
+ b.classList.toggle("cloud-alert",["conflict","error","pending"].includes(CLOUD.status));
+ $("account-status").textContent=CLOUD.user?(statuses[CLOUD.status]||"會員"):"訪客模式";
+ $("account-status").className="account-status "+(["error","conflict"].includes(CLOUD.status)?"text-bad":CLOUD.status==="ready"?"text-good":"muted");
+ $("account-email-display").textContent=CLOUD.user?cloudText(CLOUD.user.email,320):"";
+ $("account-message").textContent=CLOUD.message||(!CLOUD.user?"登入後即可在不同裝置同步學習紀錄。":"");
+ $("guest-account-panel").hidden=!!CLOUD.user;
+ $("member-account-panel").hidden=!CLOUD.user;
+ $("account-conflict").hidden=!CLOUD.conflict;
+ $("account-conflict-detail").textContent=CLOUD.conflict?"本機 XP："+state.xp+"，雲端 XP："+normalizeProgress(CLOUD.conflict.progress).xp+"。請選擇要保留哪一份。":"";
+ $("account-last-sync").textContent=CLOUD.updatedAt?"最近雲端更新："+new Date(CLOUD.updatedAt).toLocaleString("zh-TW"):"";
+ const available=!!CLOUD.client&&!CLOUD.busy;
+ $("account-google").disabled=!available;
+ $("account-sync-now").disabled=!available||!CLOUD.user||CLOUD.status==="syncing"||!!CLOUD.conflict;
+ $("account-signout").disabled=!available||!CLOUD.user;
+ $("account-import-guest").hidden=!CLOUD.user||meaningfulProgress(state)||!meaningfulProgress(readJson(STORAGE_KEY));
+ $("account-import-guest").disabled=!CLOUD.ready||!!CLOUD.conflict;
+}
+function accountOpen(){
+ $("account-layer").hidden=false;
+ renderCloudUI();
+ $("account-close").focus();
+}
+function accountClose(){
+ $("account-layer").hidden=true;
+}
+function onProgressSaved(){
+ if(!CLOUD.user)return;
+ const sig=progressSignature(state);
+ if(sig!==CLOUD.localSignature){
+   CLOUD.localSignature=sig;
+   CLOUD.dirty=CLOUD.baseline===null||sig!==CLOUD.baseline;
+   saveCloudMeta();
+   if(CLOUD.ready&&!CLOUD.conflict)queueCloudSync();
+ }
+}
+function queueCloudSync(){
+ if(!CLOUD.user||!CLOUD.ready||!CLOUD.dirty||CLOUD.conflict)return;
+ clearTimeout(CLOUD.timer);
+ if(CLOUD.status!=="syncing")setCloudStatus("pending","學習紀錄已暫存，準備同步。");
+ CLOUD.timer=setTimeout(()=>syncCloudProgress(),650);
+}
+function sameCloudUser(epoch,id){return CLOUD.epoch===epoch&&CLOUD.user?.id===id}
+async function readRemote(uid){
+ const {data,error}=await CLOUD.client.from("wordquest_progress").select("progress,revision,updated_at").eq("user_id",uid).maybeSingle();
+ if(error)throw error;
+ return data;
+}
+function validRemote(row){
+ return row&&Number.isSafeInteger(Number(row.revision))&&Number(row.revision)>0&&row.progress&&typeof row.progress==="object";
+}
+function setConflict(row){
+ if(!validRemote(row))throw Error("Invalid revision");
+ CLOUD.conflict=row;CLOUD.ready=true;CLOUD.dirty=true;saveCloudMeta();
+ setCloudStatus("conflict","另一部裝置已更新雲端進度。選擇保留本機或使用雲端，避免自動覆蓋。");
+}
+function acceptRemote(row,{discardGame=false}={}){
+ if(!validRemote(row))throw Error("Invalid cloud record");
+ replaceProgress(row.progress,discardGame);
+ CLOUD.revision=Number(row.revision);CLOUD.updatedAt=row.updated_at||null;
+ CLOUD.baseline=progressSignature(state);CLOUD.localSignature=CLOUD.baseline;
+ CLOUD.dirty=false;CLOUD.conflict=null;CLOUD.ready=true;
+ keepLocal();saveCloudMeta();setCloudStatus("ready","已同步至你的 Supabase 帳號。");render();
+}
+async function hydrateCloud(){
+ if(!CLOUD.user||!CLOUD.client)return;
+ const id=CLOUD.user.id,epoch=CLOUD.epoch;
+ setCloudStatus("loading","正在取得你的雲端學習紀錄…");
+ try{
+   const row=await readRemote(id);
+   if(!sameCloudUser(epoch,id))return;
+   if(row&&!validRemote(row))throw Error("Invalid cloud record");
+   if(row){
+     const serverSig=progressSignature(row.progress);
+     if(CLOUD.dirty&&progressSignature(state)!==serverSig&&CLOUD.revision!==Number(row.revision)){
+       setConflict(row);return;
+     }
+     if(CLOUD.dirty&&progressSignature(state)!==serverSig){
+       CLOUD.revision=Number(row.revision);CLOUD.updatedAt=row.updated_at;
+       CLOUD.baseline=serverSig;CLOUD.localSignature=progressSignature(state);
+       CLOUD.ready=true;CLOUD.conflict=null;keepLocal();saveCloudMeta();queueCloudSync();return;
+     }
+     acceptRemote(row,{discardGame:CLOUD.revision!==Number(row.revision)});return;
+   }
+   // A newly registered account starts independent of guest data.
+   // Users can explicitly import the guest record from the account panel.
+   CLOUD.revision=null;CLOUD.baseline=null;CLOUD.localSignature=progressSignature(state);
+   CLOUD.ready=true;CLOUD.dirty=true;CLOUD.conflict=null;keepLocal();saveCloudMeta();
+   await syncCloudProgress();
+ }catch(e){
+   if(!sameCloudUser(epoch,id))return;
+   CLOUD.ready=false;setCloudStatus("error","無法取得雲端紀錄。你仍可在本機學習；請按「立即同步」重試。");
+ }
+}
+async function syncCloudProgress(){
+ clearTimeout(CLOUD.timer);
+ if(!CLOUD.user||!CLOUD.client||CLOUD.conflict)return false;
+ if(!CLOUD.ready){await hydrateCloud();return CLOUD.ready&&!CLOUD.dirty&&!CLOUD.conflict}
+ if(CLOUD.inFlight)return CLOUD.inFlight;
+ if(!CLOUD.dirty)return true;
+ const id=CLOUD.user.id,epoch=CLOUD.epoch,rev=CLOUD.revision;
+ const payload=currentProgress(),sig=progressSignature(payload);
+ setCloudStatus("syncing","正在儲存學習紀錄…");
+ const promise=(async()=>{
+   try{
+     let data,error;
+     if(rev==null){
+       const result=await CLOUD.client.from("wordquest_progress").insert({user_id:id,progress:payload}).select("revision,updated_at").maybeSingle();
+       data=result.data;error=result.error;
+       if(error?.code==="23505"){
+         const row=await readRemote(id);
+         if(sameCloudUser(epoch,id)&&row)setConflict(row);
+         return false;
+       }
+     }else{
+       const result=await CLOUD.client.from("wordquest_progress").update({progress:payload}).eq("user_id",id).eq("revision",rev).select("revision,updated_at").maybeSingle();
+       data=result.data;error=result.error;
+     }
+     if(!sameCloudUser(epoch,id))return false;
+     if(error)throw error;
+     if(!data){
+       const row=await readRemote(id);
+       if(sameCloudUser(epoch,id)&&row)setConflict(row);
+       else if(sameCloudUser(epoch,id)){CLOUD.ready=false;setCloudStatus("error","找不到雲端資料，請重新同步。")}
+       return false;
+     }
+     CLOUD.revision=Number(data.revision);CLOUD.updatedAt=data.updated_at;
+     CLOUD.baseline=sig;CLOUD.localSignature=progressSignature(state);
+     CLOUD.dirty=CLOUD.localSignature!==sig;
+     saveCloudMeta();keepLocal();
+     if(CLOUD.dirty){setCloudStatus("pending","已有新的作答紀錄等待同步。");setTimeout(queueCloudSync,0)}
+     else setCloudStatus("ready","已同步至你的 Supabase 帳號。");
+     return !CLOUD.dirty;
+   }catch(e){
+     if(sameCloudUser(epoch,id)){CLOUD.dirty=true;saveCloudMeta();setCloudStatus("error","目前無法同步；學習紀錄仍保留於本機，網路恢復後可重試。")}
+     return false;
+   }finally{if(sameCloudUser(epoch,id))CLOUD.inFlight=null}
+ })();
+ CLOUD.inFlight=promise;
+ return promise;
+}
+async function refreshCloud(){
+ if(!CLOUD.user||!CLOUD.client||CLOUD.busy||CLOUD.conflict||CLOUD.inFlight)return;
+ if(!CLOUD.ready){await hydrateCloud();return}
+ if(CLOUD.dirty){await syncCloudProgress();return}
+ // A game in progress remains local until the user finishes or exits.
+ if(state.game&&!state.game.complete)return;
+ const id=CLOUD.user.id,epoch=CLOUD.epoch;
+ try{
+   const row=await readRemote(id);
+   if(!sameCloudUser(epoch,id))return;
+   if(CLOUD.dirty){queueCloudSync();return}
+   if(row&&Number(row.revision)!==CLOUD.revision)acceptRemote(row,{discardGame:true});
+ }catch(e){if(sameCloudUser(epoch,id))setCloudStatus("error","目前無法確認雲端最新進度，請稍後重試。")}
+}
+function switchToGuest(){
+ if(CLOUD.user){keepLocal();saveCloudMeta()}
+ stopSpeech();clearTimeout(CLOUD.timer);CLOUD.epoch++;
+ CLOUD.user=null;CLOUD.ready=false;CLOUD.revision=null;CLOUD.updatedAt=null;CLOUD.baseline=null;CLOUD.localSignature=null;CLOUD.dirty=false;CLOUD.conflict=null;CLOUD.inFlight=null;
+ state=load(STORAGE_KEY);ensureSession();dayRec();keepLocal();navigate("home");setCloudStatus("guest","已切回訪客模式，本機訪客進度仍保留。");
+}
+async function enterAccount(user){
+ if(!user?.id||typeof user.id!=="string")return;
+ if(CLOUD.user?.id===user.id)return;
+ keepLocal();stopSpeech();clearTimeout(CLOUD.timer);CLOUD.epoch++;
+ CLOUD.user={id:user.id,email:user.email||""};CLOUD.ready=false;CLOUD.inFlight=null;CLOUD.conflict=null;CLOUD.baseline=null;
+ const meta=readJson(accountMetaKey(user.id))||{};
+ CLOUD.revision=Number.isSafeInteger(meta.revision)?meta.revision:null;CLOUD.updatedAt=meta.updatedAt||null;CLOUD.dirty=meta.dirty===true;
+ state=load(accountStorageKey(user.id));replaceProgress(state,false);state.route="home";
+ CLOUD.localSignature=progressSignature(state);
+ if(!CLOUD.dirty&&CLOUD.revision==null&&meaningfulProgress(state))CLOUD.dirty=true;
+ navigate("home");await hydrateCloud();
+}
+async function loadCloudSDK(){
+ if(window.supabase?.createClient)return;
+ await new Promise((resolve,reject)=>{
+   const script=document.createElement("script");script.src=CLOUD_CONFIG.sdk;script.async=true;script.crossOrigin="anonymous";
+   script.onload=()=>resolve();script.onerror=()=>reject(Error("SDK load failed"));document.head.appendChild(script);
+ });
+ if(!window.supabase?.createClient)throw Error("SDK missing");
+}
+async function initializeCloud(){
+ if(!cloudConfigured()){setCloudStatus("unconfigured","尚未設定 Supabase 專案及 Publishable Key。訪客模式可照常使用。");return}
+ const query=new URLSearchParams(location.search), fragment=new URLSearchParams(location.hash.slice(1));
+ const receivedCallback=query.has("code")||query.has("error")||fragment.has("error")||fragment.has("error_code");
+ const callbackError=query.has("error")||fragment.has("error")||fragment.has("error_code");
+ setCloudStatus("loading","正在連接 Supabase…");
+ try{
+   await loadCloudSDK();
+   CLOUD.client=window.supabase.createClient(CLOUD_CONFIG.url,CLOUD_CONFIG.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce",storageKey:"wordquest.supabase.auth.v2"}});
+   CLOUD.client.auth.onAuthStateChange((event,session)=>{
+     setTimeout(()=>{
+       if(session?.user)enterAccount(session.user);
+       else if(event==="SIGNED_OUT"&&CLOUD.user)switchToGuest();
+     },0);
+   });
+   const {data,error}=await CLOUD.client.auth.getSession();
+   if(error)throw error;
+   if(data?.session?.user)await enterAccount(data.session.user);
+   else if(!CLOUD.user)setCloudStatus("guest",receivedCallback?"Google 登入未完成，請重新嘗試。":"");
+    if(receivedCallback){
+      // Never show or log URL tokens/error descriptions. Supabase exchanges PKCE code itself.
+      const cleanUrl=new URL(location.href);
+      for(const key of ["code","error","error_code","error_description","state"])cleanUrl.searchParams.delete(key);
+      if(callbackError)cleanUrl.hash="#home";
+      try{history.replaceState(null,"",cleanUrl.href)}catch(e){}
+      accountOpen();
+    }
+ }catch(e){
+   setCloudStatus("error",receivedCallback?"Google 登入未完成，請重新嘗試。":"無法連接 Supabase。請確認網路與專案設定；訪客模式仍可使用。");
+   if(receivedCallback){const cleanUrl=new URL(location.href);for(const key of ["code","error","error_code","error_description","state"])cleanUrl.searchParams.delete(key);if(callbackError)cleanUrl.hash="#home";try{history.replaceState(null,"",cleanUrl.href)}catch(e){}accountOpen()}
+ }
+}
+function accountError(message){setCloudStatus(CLOUD.user?"error":"guest",message)}
+function getOAuthRedirect(){
+ const official=new URL(CLOUD_CONFIG.redirectUrl);
+ if(location.origin===official.origin){
+   if([official.pathname,official.pathname+"index.html"].includes(location.pathname))return official.href;
+ }
+ return null;
+}
+async function accountAuthenticate(){
+ if(!CLOUD.client||CLOUD.busy||CLOUD.user)return;
+ const redirectTo=getOAuthRedirect();
+ if(!redirectTo){accountError("Google 登入請使用正式網站。此預覽仍可使用訪客模式。");return}
+ keepLocal();
+ CLOUD.busy=true;renderCloudUI();setCloudStatus("loading","正在前往 Google 登入…");
+ try{
+   const {error}=await CLOUD.client.auth.signInWithOAuth({
+     provider:"google",
+     options:{redirectTo,queryParams:{prompt:"select_account"}}
+   });
+   if(error){accountError("無法啟動 Google 登入。請稍後再試。");CLOUD.busy=false;renderCloudUI()}
+   // Supabase redirects the browser; do not request offline access or Google API scopes.
+ }catch(e){accountError("Google 登入連線失敗，請稍後重試。");CLOUD.busy=false;renderCloudUI()}
+}
+async function accountSignOut(force=false){
+ if(!CLOUD.client||!CLOUD.user||CLOUD.busy)return;
+ if(!force){
+   const synced=await syncCloudProgress();
+   if(!synced||CLOUD.dirty||CLOUD.conflict){
+     confirmInPage("仍有未同步的會員紀錄。若登出，會先保留在這台裝置，等同一帳號下次登入時再同步。",()=>accountSignOut(true),{title:"尚未完成同步",label:"仍然登出"});return
+   }
+ }
+ const id=CLOUD.user.id,clean=!CLOUD.dirty&&!CLOUD.conflict;
+ CLOUD.busy=true;renderCloudUI();
+ try{
+   const {error}=await CLOUD.client.auth.signOut({scope:"local"});
+   if(error){accountError("登出未完成，請稍後重試。");return}
+   if(CLOUD.user?.id===id)switchToGuest();
+   if(clean){eraseLocal(accountStorageKey(id));eraseLocal(accountMetaKey(id))}
+ }catch(e){accountError("登出未完成，請稍後重試。")}
+ finally{CLOUD.busy=false;renderCloudUI()}
+}
+function resolveCloudConflict(useLocal){
+ if(!CLOUD.conflict)return;
+ confirmInPage(useLocal?"保留本機紀錄會取代目前看到的雲端版本。":"使用雲端紀錄會捨棄此裝置尚未同步的變更。",()=>{
+   const row=CLOUD.conflict;if(!row)return;
+   if(!useLocal){acceptRemote(row,{discardGame:true});return}
+   CLOUD.revision=Number(row.revision);CLOUD.updatedAt=row.updated_at;
+   CLOUD.baseline=progressSignature(row.progress);CLOUD.conflict=null;CLOUD.dirty=true;CLOUD.ready=true;
+   saveCloudMeta();syncCloudProgress();
+ },{title:"解決同步衝突",label:useLocal?"保留本機":"使用雲端"});
+}
+function importGuestProgress(){
+ if(!CLOUD.user||!CLOUD.ready||CLOUD.conflict||meaningfulProgress(state))return;
+ const guest=readJson(STORAGE_KEY);if(!meaningfulProgress(guest))return;
+ confirmInPage("將此瀏覽器目前的訪客學習紀錄複製到你的會員帳號。原本訪客紀錄仍會保留。",()=>{
+   if(!CLOUD.user||meaningfulProgress(state))return;
+   replaceProgress(guest,true);save();render();toast("訪客紀錄已匯入，正在同步。");
+ },{title:"匯入訪客紀錄",label:"匯入"});
+}
+function resetLearningProgress(){
+ const member=!!CLOUD.user;
+ confirmInPage(member?"將清除目前會員帳號的學習紀錄及 XP，並同步更新雲端進度。":"將清除本機訪客學習紀錄、遊戲成績及 XP。此操作無法復原。",()=>{
+   state=initial();ensureSession();dayRec();save();navigate("home");toast(member?"已清除本機會員紀錄，等待雲端同步":"已清除訪客學習紀錄");
+ },{title:"清除學習紀錄",label:"確定清除"});
+}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refreshCloud()});
+window.addEventListener("online",()=>refreshCloud());
+window.addEventListener("focus",()=>refreshCloud());
+document.addEventListener("click",e=>{
+ const button=e.target.closest("[data-cloud-action]");if(!button||button.disabled)return;
+ switch(button.dataset.cloudAction){
+  case "open":accountOpen();break;
+  case "close":accountClose();break;
+  case "google":accountAuthenticate();break;
+  case "sync":CLOUD.dirty||!CLOUD.ready?syncCloudProgress():refreshCloud();break;
+  case "signout":accountSignOut();break;
+  case "import":importGuestProgress();break;
+  case "use-local":resolveCloudConflict(true);break;
+  case "use-cloud":resolveCloudConflict(false);break;
+ }
+});
+
+
+function load(key=STORAGE_KEY){
+ try{let s=JSON.parse(localStorage.getItem(key)||"null");if(s&&s.version===1&&s.words&&s.daily&&s.stats&&s.history){let base=initial();return {...base,...s,stats:{...base.stats,...s.stats}}}}catch(e){storageOK=false}
  return initial()
 }
 let state=load();
-function save(){
- try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state))}catch(e){storageOK=false}
- $("storage-warning").style.display=storageOK?"none":"block";
-}
+function save(){keepLocal();onProgressSaved()}
 function wordRec(id){return state.words[id]||(state.words[id]={seen:false,familiar:false,review:false,attempts:0,correct:0,wrong:0,last:""})}
 function dayRec(){let today=localDate();return state.daily[today]||(state.daily[today]={ids:[],xp:0,games:0})}
 function markSeen(id){if(!BY_ID.has(id))return;let r=wordRec(id);r.seen=true;r.last=localDate();let day=dayRec();if(!day.ids.includes(id))day.ids.push(id)}
@@ -1345,6 +1769,7 @@ function finishConfirm(accepted){
 }
 document.addEventListener("keydown",e=>{
  if(!$("confirm-layer").hidden&&e.key==="Escape"){e.preventDefault();finishConfirm(false)}
+ else if(!$("account-layer").hidden&&e.key==="Escape"){e.preventDefault();accountClose();$("cloud-open").focus()}
 });
 
 
@@ -1478,8 +1903,9 @@ function navigate(route){
  state.route=route;try{if(location.hash.slice(1)!==route)history.replaceState(null,"","#"+route)}catch(e){/* some embedded previews disallow URL changes */}
  save();render();window.scrollTo({top:0,behavior:"instant"})
 }
-window.addEventListener("hashchange",()=>navigate(getRoute()||"home"));
+window.addEventListener("hashchange",()=>{const route=getRoute();if(route)navigate(route);else if(!location.hash)navigate("home")});
 function renderHeader(){
+ renderCloudUI();
  const lv=level();$("header-level").textContent="Lv. "+lv.number+" · "+state.xp+" XP";$("nav-review").textContent=reviewIds().length?("("+reviewIds().length+")"):"";
  document.querySelectorAll(".navbtn").forEach(n=>{const a=n.dataset.nav===state.route||(state.route==="flash"&&n.dataset.nav==="library");n.classList.toggle("active",a);if(a)n.setAttribute("aria-current","page");else n.removeAttribute("aria-current")});
 }
@@ -1546,7 +1972,7 @@ function renderStats(){
  app.innerHTML='<div class="page-head"><div><h1>學習紀錄</h1><p>掌握自己的學習進度和答題表現。</p></div><span class="levelpill">Lv. '+lv.number+' · '+state.xp+' XP</span></div><div class="row"><div class="col-6 col-lg-3">'+metric("今日任務",Math.min(day.ids.length,50)+"/50","不同字詞")+'</div><div class="col-6 col-lg-3">'+metric("累計正確率",pct(totalCorrect,totalAnswers)+"%",totalCorrect+" / "+totalAnswers+" 次作答")+'</div><div class="col-6 col-lg-3">'+metric("已熟悉",counts.familiar+"/"+WORDS.length,"手動標記")+'</div><div class="col-6 col-lg-3">'+metric("已學習",counts.seen,"不同字詞")+'</div></div>'+
  '<div class="row" style="margin-top:16px"><div class="col-lg-8"><section class="panel"><h3>各遊戲答題表現</h3><p class="muted small">正確率以已完成的遊戲計算。</p>'+modes.map(k=>{let s=state.stats[k];return '<div class="chart-row"><span>'+MODES[k].name+'</span>'+progress(pct(s.correct,s.answers))+'<span class="right">'+pct(s.correct,s.answers)+'%</span></div><div class="small muted" style="margin-left:120px;margin-top:-6px;margin-bottom:13px">'+s.plays+' 局 · 最高 '+s.best+' 分 · 最佳正確率 '+s.bestAccuracy+'%</div>'}).join("")+'</section></div><div class="col-lg-4"><section class="panel"><h3>字彙庫熟悉進度</h3><div class="result-score" style="font-size:2.5rem">'+(counts.familiar/WORDS.length*100).toFixed(1)+'%</div>'+progress(counts.familiar,WORDS.length)+'<div class="small muted" style="margin-top:8px">'+counts.familiar+' 個熟悉 · '+counts.review+' 個待複習</div><h3 style="margin-top:22px">等級進度</h3>'+progress(lv.current,200)+'<div class="small muted" style="margin-top:8px">距離 Lv. '+(lv.number+1)+' 尚需 '+lv.next+' XP</div><details class="answer-details"><summary>計分規則</summary><p class="small" style="margin:10px 0 0">答對 +10 XP（拼字使用提示 +6 XP）；完成有作答的遊戲 +15 XP。每 200 XP 升一級。配對答對 100 分、答錯扣 15 分；拼字提示每次扣 30 分，最低 40 分；聽音答對 100 分，限時答對 100 分並依連擊加分。</p></details></section></div></div>'+
  '<div class="row"><div class="col-md-6"><section class="panel"><h3>每日學習紀錄</h3>'+dates.slice(0,14).map(([d,x])=>'<div class="history-row"><span>'+esc(d)+(d===localDate()?"（今天）":"")+'</span><strong>'+x.ids.length+' 字 · '+x.xp+' XP</strong></div>').join("")+'</section></div><div class="col-md-6"><section class="panel"><h3>最近的遊戲紀錄</h3>'+(state.history.length?state.history.slice(0,10).map(h=>'<div class="history-row"><div><strong>'+esc(MODES[h.mode]?.name||h.mode)+'</strong>'+(h.status==="abandoned"?' <span class="chip warn">中途結束</span>':'')+'<div class="small muted">'+esc(h.day)+' · '+h.correct+'/'+h.attempts+' 正確</div></div><strong>'+h.score+' 分</strong></div>'+answerDetails(h.answerLog)).join(""):'<div class="empty">完成遊戲後，成績會顯示在此處。</div>')+'</section></div></div>'+
- '<section class="panel panelbar"><div><h3 style="margin-bottom:5px">本機學習資料</h3><span class="small muted">更換瀏覽器或清除網站資料可能會失去進度。</span></div><div class="word-actions"><button class="btn btn-outline-secondary" data-action="export-progress">匯出紀錄</button><button class="btn btn-danger" data-action="reset-progress">清除全部紀錄</button></div></section>'
+ '<section class="panel panelbar"><div><h3 style="margin-bottom:5px">學習資料</h3><span class="small muted">訪客使用本機儲存；會員登入後可同步雲端。</span></div><div class="word-actions"><button class="btn btn-outline-secondary" data-action="export-progress">匯出紀錄</button><button class="btn btn-danger" data-action="reset-progress">清除全部紀錄</button></div></section>'
 }
 function gameStat(label,val,id=""){return '<div class="stat"><span class="muted">'+esc(label)+'</span><strong '+(id?'id="'+id+'"':"")+'>'+esc(val)+'</strong></div>'}
 function answerDetails(log){if(!log?.length)return '';return '<details class="answer-details"><summary>逐題答題紀錄（'+log.length+' 次）</summary>'+log.map((a,i)=>{let w=BY_ID.get(a.id);return '<div class="answer-line"><span class="flag '+(a.correct?'text-good':'text-bad')+'">'+(a.correct?'✓':'✕')+'</span><div class="description"><strong>'+(i+1)+'. '+esc(w?.term||a.id)+'</strong><div class="muted small">'+esc(w?meaning(w):'')+'</div><div>你的答案：'+esc(a.selected)+'</div>'+(!a.correct?'<div class="text-good">正確答案：'+esc(a.expected)+'</div>':'')+'</div></div>'}).join('')+'</details>'}
@@ -1616,7 +2042,7 @@ document.addEventListener("click",e=>{
  case "spell-hint":spellHint();break;
  case "next-question":nextQuestion();break;
  case "export-progress":exportProgress();break;
- case "reset-progress":confirmInPage("這會刪除全部本機學習紀錄、遊戲成績與經驗值，且無法復原。",()=>{state=initial();ensureSession();dayRec();save();navigate("home");toast("已清除學習紀錄")},{title:"清除學習紀錄",label:"確定清除"});break;
+ case "reset-progress":resetLearningProgress();break;
  }
 });
 document.addEventListener("change",e=>{if(e.target.id==="session-category"&&e.target.value!==state.session.category)newSession()});
@@ -1630,7 +2056,7 @@ setInterval(()=>{
 },250);
 window.addEventListener("pagehide",save);
 state.route=getRoute()||state.route||"home";if(!["home","library","flash","review","stats","game"].includes(state.route))state.route="home";
-save();render();checkTimed();
+save();render();checkTimed();initializeCloud();
 </script>
 </body>
 </html>
